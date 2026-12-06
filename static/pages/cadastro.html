@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cadastro · FinTrack</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="pagina-auth">
+  <div class="card">
+    <h1>Criar conta</h1>
+    <form id="form-cadastro" data-testid="form-cadastro">
+      <div class="mensagem" data-testid="mensagem"></div>
+      <label>Nome
+        <input name="nome" data-testid="input-nome">
+      </label>
+      <label>E-mail
+        <input type="email" name="email" data-testid="input-email">
+      </label>
+      <label>Senha (mínimo 6 caracteres)
+        <input type="password" name="senha" data-testid="input-senha">
+      </label>
+      <button type="submit" data-testid="botao-cadastrar">Cadastrar</button>
+    </form>
+    <p>Já tem conta? <a href="/login" data-testid="link-login">Entrar</a></p>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    const form = document.getElementById("form-cadastro");
+    const mensagem = form.querySelector("[data-testid=mensagem]");
+
+    form.addEventListener("submit", async (evento) => {
+      evento.preventDefault();
+      limparMensagem(mensagem);
+      try {
+        await api("/api/cadastro", {
+          method: "POST",
+          body: { nome: form.nome.value, email: form.email.value, senha: form.senha.value },
+        });
+        mostrarMensagem(mensagem, "Conta criada! Redirecionando para o login...", "sucesso");
+        setTimeout(() => (window.location.href = "/login"), 1200);
+      } catch (e) {
+        mostrarMensagem(mensagem, e.message);
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrar · FinTrack</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="pagina-auth">
+  <div class="card">
+    <h1>💰 FinTrack</h1>
+    <form id="form-login" data-testid="form-login">
+      <div class="mensagem" data-testid="mensagem"></div>
+      <label>E-mail
+        <input type="email" name="email" data-testid="input-email" required>
+      </label>
+      <label>Senha
+        <input type="password" name="senha" data-testid="input-senha" required>
+      </label>
+      <button type="submit" data-testid="botao-entrar">Entrar</button>
+    </form>
+    <p>Não tem conta? <a href="/cadastro" data-testid="link-cadastro">Cadastre-se</a></p>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script>
+    const form = document.getElementById("form-login");
+    const mensagem = form.querySelector("[data-testid=mensagem]");
+
+    form.addEventListener("submit", async (evento) => {
+      evento.preventDefault();  // impede o recarregamento da página
+      limparMensagem(mensagem);
+      try {
+        await api("/api/login", {
+          method: "POST",
+          body: { email: form.email.value, senha: form.senha.value },
+        });
+        window.location.href = "/dashboard";
+      } catch (e) {
+        mostrarMensagem(mensagem, e.message);
+      }
+    });
+  </script>
+</body>
+</html>
